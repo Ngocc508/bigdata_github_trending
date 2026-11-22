@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-11-01T15:22:02.872513+00:00",
+  "target_dataset": "gold_data_local.csv",
+  "total_records": 524078,
+  "rules_evaluated": 5,
+  "rules_passed": 5,
+  "rules_failed": 0,
+  "status": "PASSED",
+  "checks": [
+    {
+      "rule_id": "DQ-001",
+      "name": "Tính đơn điệu tích lũy sao (Monotonicity Invariant: S30 >= S7)",
+      "condition": "stars_day_30 >= stars_day_7",
+      "failed_count": 0,
+      "passed": true,
+      "severity": "CRITICAL",
+      "description": "Số sao mốc 30 ngày bắt buộc phải lớn hơn hoặc bằng số sao mốc 7 ngày."
+    },
+    {
+      "rule_id": "DQ-002",
+      "name": "Ràng buộc giá trị không âm trên các biến hành vi",
+      "condition": "count_features >= 0",
+      "failed_count": 0,
+      "passed": true,
+      "severity": "CRITICAL",
+      "description": "Các trường đếm hành vi không được phép mang giá trị âm."
+    },
+    {
+      "rule_id": "DQ-003",
+      "name": "Tính toàn vẹn mốc thời gian tạo lập T0",
+      "condition": "created_at IS NOT NULL",
+      "failed_count": 0,
+      "passed": true,
+      "severity": "HIGH",
+      "description": "Mỗi kho lưu trữ bắt buộc phải có mốc thời gian hình thành T0."
+    },
+    {
+      "rule_id": "DQ-004",
+      "name": "Giám sát tỷ lệ khuyết thiếu ngôn ngữ lập trình chính",
+      "condition": "primary_language_missing_rate <= 98.0%",
+      "failed_count": 504082,
+      "passed": true,
+      "severity": "WARNING",
+      "description": "Tỷ lệ khuyết thiếu ngôn ngữ: 96.18% (Chấp nhận được do đặc thù JSON log GH Archive)."
+    },
+    {
+      "rule_id": "DQ-005",
+      "name": "Tính duy nhất của thực thể kho lưu trữ (Entity Uniqueness)",
+      "condition": "repo_id IS UNIQUE",
+      "failed_count": 0,
+      "passed": true,
+      "severity": "HIGH",
+      "description": "Mỗi repo_id chỉ được đại diện đúng 1 dòng trong bảng Gold."
+    }
+  ]
+}

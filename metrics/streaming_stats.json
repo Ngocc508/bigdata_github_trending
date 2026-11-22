@@ -1,0 +1,66 @@
+{
+  "engine": "Apache Spark Structured Streaming (Simulation)",
+  "window_type": "Sliding Event-Time Window (Size: 7 Days, Slide: 1 Hour)",
+  "watermark_threshold": "10 minutes (Drop late data beyond horizon)",
+  "total_batches_processed": 6,
+  "total_events_ingested": 12098,
+  "total_bots_dropped": 2068,
+  "average_bot_rate": "17.09%",
+  "average_throughput_eps": 30228,
+  "batches": [
+    {
+      "batch_id": 1,
+      "ingested_events": 1964,
+      "bots_filtered": 363,
+      "clean_events_processed": 1601,
+      "processing_time_sec": 0.0795,
+      "throughput_events_per_sec": 24718,
+      "watermark_delay_sec": 1.96
+    },
+    {
+      "batch_id": 2,
+      "ingested_events": 1985,
+      "bots_filtered": 339,
+      "clean_events_processed": 1646,
+      "processing_time_sec": 0.0706,
+      "throughput_events_per_sec": 28120,
+      "watermark_delay_sec": 1.81
+    },
+    {
+      "batch_id": 3,
+      "ingested_events": 1967,
+      "bots_filtered": 366,
+      "clean_events_processed": 1601,
+      "processing_time_sec": 0.0532,
+      "throughput_events_per_sec": 36939,
+      "watermark_delay_sec": 3.39
+    },
+    {
+      "batch_id": 4,
+      "ingested_events": 2146,
+      "bots_filtered": 330,
+      "clean_events_processed": 1816,
+      "processing_time_sec": 0.078,
+      "throughput_events_per_sec": 27506,
+      "watermark_delay_sec": 1.72
+    },
+    {
+      "batch_id": 5,
+      "ingested_events": 1980,
+      "bots_filtered": 297,
+      "clean_events_processed": 1683,
+      "processing_time_sec": 0.0677,
+      "throughput_events_per_sec": 29252,
+      "watermark_delay_sec": 1.21
+    },
+    {
+      "batch_id": 6,
+      "ingested_events": 2056,
+      "bots_filtered": 373,
+      "clean_events_processed": 1683,
+      "processing_time_sec": 0.059,
+      "throughput_events_per_sec": 34838,
+      "watermark_delay_sec": 3.05
+    }
+  ]
+}

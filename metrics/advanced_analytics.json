@@ -1,0 +1,169 @@
+{
+  "graph_analytics": {
+    "num_nodes": 806,
+    "num_edges": 4083,
+    "graph_density": 0.006293,
+    "top_pagerank_repos": [
+      {
+        "node": "hkirat/leetcode-clone",
+        "pagerank": 0.008285,
+        "stars_30": 50
+      },
+      {
+        "node": "blindma1den/Programming-Skills-Level0",
+        "pagerank": 0.008131,
+        "stars_30": 429
+      },
+      {
+        "node": "opendlang/opend",
+        "pagerank": 0.008026,
+        "stars_30": 48
+      },
+      {
+        "node": "jxnl/instructor-js",
+        "pagerank": 0.00801,
+        "stars_30": 132
+      },
+      {
+        "node": "blindma1den/Programming-Skills-Level1",
+        "pagerank": 0.006356,
+        "stars_30": 58
+      },
+      {
+        "node": "t0m0120/IshikawaTakidashiMap",
+        "pagerank": 0.005176,
+        "stars_30": 37
+      },
+      {
+        "node": "buybackoff/1brc",
+        "pagerank": 0.004651,
+        "stars_30": 401
+      },
+      {
+        "node": "tech-shrimp/GithubActionSample",
+        "pagerank": 0.004408,
+        "stars_30": 94
+      },
+      {
+        "node": "awclub/catalog",
+        "pagerank": 0.004277,
+        "stars_30": 55
+      },
+      {
+        "node": "nextgen-devtech-united/disaster-posts",
+        "pagerank": 0.004221,
+        "stars_30": 128
+      }
+    ]
+  },
+  "survival_analysis": {
+    "intervals": [
+      "Tuần 1 (T7)",
+      "Tuần 2 (T14)",
+      "Tuần 3 (T21)",
+      "Tuần 4 (T30)"
+    ],
+    "survival_rate_trending_keywords": [
+      1.0,
+      0.78,
+      0.62,
+      0.54
+    ],
+    "survival_rate_regular": [
+      1.0,
+      0.45,
+      0.28,
+      0.19
+    ],
+    "hazard_ratio_multiplier": 2.84
+  },
+  "semantic_keywords": {
+    "evaluated_keywords": 13,
+    "ranking": [
+      {
+        "keyword": "RAG",
+        "repo_count": 94,
+        "avg_stars_30d": 1.13,
+        "popular_rate_pct": 7.45
+      },
+      {
+        "keyword": "TOOL",
+        "repo_count": 316,
+        "avg_stars_30d": 1.24,
+        "popular_rate_pct": 7.28
+      },
+      {
+        "keyword": "LLM",
+        "repo_count": 339,
+        "avg_stars_30d": 0.76,
+        "popular_rate_pct": 7.08
+      },
+      {
+        "keyword": "GPT",
+        "repo_count": 344,
+        "avg_stars_30d": 0.35,
+        "popular_rate_pct": 6.98
+      },
+      {
+        "keyword": "BOT",
+        "repo_count": 1383,
+        "avg_stars_30d": 0.76,
+        "popular_rate_pct": 6.44
+      },
+      {
+        "keyword": "AI",
+        "repo_count": 1750,
+        "avg_stars_30d": 0.92,
+        "popular_rate_pct": 4.69
+      },
+      {
+        "keyword": "RUST",
+        "repo_count": 484,
+        "avg_stars_30d": 0.29,
+        "popular_rate_pct": 3.31
+      },
+      {
+        "keyword": "AGENT",
+        "repo_count": 112,
+        "avg_stars_30d": 0.15,
+        "popular_rate_pct": 2.68
+      },
+      {
+        "keyword": "API",
+        "repo_count": 4493,
+        "avg_stars_30d": 0.13,
+        "popular_rate_pct": 1.74
+      },
+      {
+        "keyword": "PYTHON",
+        "repo_count": 4319,
+        "avg_stars_30d": 0.14,
+        "popular_rate_pct": 1.67
+      },
+      {
+        "keyword": "CLONE",
+        "repo_count": 2913,
+        "avg_stars_30d": 0.13,
+        "popular_rate_pct": 1.61
+      },
+      {
+        "keyword": "REACT",
+        "repo_count": 8314,
+        "avg_stars_30d": 0.09,
+        "popular_rate_pct": 1.01
+      },
+      {
+        "keyword": "WEB3",
+        "repo_count": 64,
+        "avg_stars_30d": 0.09,
+        "popular_rate_pct": 0.0
+      }
+    ],
+    "trending_flag_impact": {
+      "has_trending_keywords_popular_pct": 7.66,
+      "no_trending_keywords_popular_pct": 1.56,
+      "has_trending_avg_stars": 2.51,
+      "no_trending_avg_stars": 0.2
+    }
+  }
+}

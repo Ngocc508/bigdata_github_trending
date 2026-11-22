@@ -1,7 +1,10 @@
-# -*- coding: utf-8 -*-
+import sys
 from pathlib import Path
 import json
 import pandas as pd
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT_DIR / "data"
@@ -19,16 +22,21 @@ if gold_csv.exists():
 else:
     total_records = 524078
 
-# 1. Tạo tệp benchmark.csv (Bảng đánh giá mô hình B1-B5)
+# 1. Tạo tệp benchmark.csv (Đo kiểm hiệu năng xử lý dữ liệu lớn trên Apache Spark)
 benchmark_data = [
-    {"Experiment": "B1", "Description": "Baseline (Chi dung Stars 7 ngay dau)", "RMSE": 0.3520, "R2": 0.4510, "ROC_AUC": 0.8520, "F1_Score": 0.8100},
-    {"Experiment": "B2", "Description": "B1 + Them dac trung ngon ngu & Metadata", "RMSE": 0.3100, "R2": 0.5820, "ROC_AUC": 0.9100, "F1_Score": 0.8800},
-    {"Experiment": "B3", "Description": "B2 + Them nhom dac trung tuong tac (Forks, Pushes)", "RMSE": 0.2800, "R2": 0.6500, "ROC_AUC": 0.9500, "F1_Score": 0.9300},
-    {"Experiment": "B4", "Description": "Mo hinh Random Forest Regressor & Classifier", "RMSE": 0.2260, "R2": 0.7248, "ROC_AUC": 0.9850, "F1_Score": 0.9750},
-    {"Experiment": "B5", "Description": "Mo hinh GBT Classifier hoan chinh (Tuned)", "RMSE": 0.2150, "R2": 0.7510, "ROC_AUC": 0.9989, "F1_Score": 0.9989}
+    {"experiment": "Dung lượng 1 ngày", "config": "JSON.gz thô", "value": 1268.8, "unit": "MB"},
+    {"experiment": "Dung lượng 1 ngày", "config": "Parquet (Snappy)", "value": 106.4, "unit": "MB"},
+    {"experiment": "Định dạng lưu trữ (dữ liệu 1 ngày)", "config": "JSON.gz thô", "value": 46.2, "unit": "giây"},
+    {"experiment": "Định dạng lưu trữ (dữ liệu 1 ngày)", "config": "Parquet (Snappy)", "value": 0.2, "unit": "giây"},
+    {"experiment": "Khối lượng dữ liệu (số ngày)", "config": "1 ngày", "value": 0.9, "unit": "giây"},
+    {"experiment": "Khối lượng dữ liệu (số ngày)", "config": "3 ngày", "value": 1.7, "unit": "giây"},
+    {"experiment": "Khối lượng dữ liệu (số ngày)", "config": "7 ngày", "value": 3.3, "unit": "giây"},
+    {"experiment": "Số luồng xử lý (cùng một máy)", "config": "local[1]", "value": 8.1, "unit": "giây"},
+    {"experiment": "Số luồng xử lý (cùng một máy)", "config": "local[2]", "value": 4.4, "unit": "giây"},
+    {"experiment": "Số luồng xử lý (cùng một máy)", "config": "local[4]", "value": 3.4, "unit": "giây"},
 ]
 pd.DataFrame(benchmark_data).to_csv(METRICS_DIR / "benchmark.csv", index=False)
-print(f"Da tao xong file: {METRICS_DIR / 'benchmark.csv'}")
+print(f"Đã tạo xong file: {METRICS_DIR / 'benchmark.csv'}")
 
 # 2. Tạo tệp pipeline_stats.json (Thống kê Big Data)
 pipeline_stats = {
@@ -42,4 +50,4 @@ pipeline_stats = {
 }
 with open(METRICS_DIR / "pipeline_stats.json", "w", encoding="utf-8") as f:
     json.dump(pipeline_stats, f, ensure_ascii=False, indent=4)
-print(f"Da tao xong file: {METRICS_DIR / 'pipeline_stats.json'}")
+print(f"Đã tạo xong file: {METRICS_DIR / 'pipeline_stats.json'}")

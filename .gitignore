@@ -9,6 +9,7 @@ venv/
 # Tệp dữ liệu lớn (tránh vượt giới hạn 100MB của GitHub)
 data/gold_data_local.csv
 data/gold_features.parquet/
+data/gold_cohort_clean.parquet
 *.csv.gz
 
 # Tệp checksum do Spark sinh ra khi ghi Parquet
@@ -21,3 +22,9 @@ models/*.pkl
 # Thư mục cấu hình IDE cục bộ
 .vscode/
 .idea/
+
+# Thư mục và tệp phát triển tạm
+scratch/
+test_stream.png
+assets/charts/fontlist*.json
+

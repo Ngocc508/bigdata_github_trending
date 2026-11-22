@@ -239,7 +239,7 @@ flowchart LR
 ```
 
 ### 6.1. Kết Quả Đo Kiểm Thực Nghiệm Hiệu Năng Xử Lý Dữ Liệu Lớn
-Số liệu được đo kiểm thực nghiệm độc lập và chuẩn hóa trong tệp [benchmark.csv](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/benchmark.csv):
+Số liệu được đo kiểm thực nghiệm độc lập và chuẩn hóa trong tệp [benchmark.csv](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/metrics/benchmark.csv):
 
 ```
 1. Định dạng lưu trữ (Dữ liệu 1 ngày):
@@ -340,7 +340,7 @@ classDiagram
 
 ## 8. QUY TRÌNH HỌC MÁY CHỐNG RÒ RỈ & KIỂM ĐỊNH THỜI GIAN
 
-Quy trình huấn luyện và kiểm định được thiết lập nghiêm ngặt trong tệp [make_metrics.py](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/make_metrics.py):
+Quy trình huấn luyện và kiểm định được thiết lập nghiêm ngặt trong tệp [make_metrics.py](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/src/make_metrics.py):
 
 ```mermaid
 flowchart TD
@@ -388,7 +388,7 @@ Với $t_{\text{cut}}$ được ấn định sao cho $|\mathcal{R}_{\text{train}
 
 ## 9. KẾT QUẢ THỰC NGHIỆM, SO SÁNH MÔ HÌNH & NGHIÊN CỨU ABLATION
 
-Toàn bộ kết quả thực nghiệm sau đây được đo kiểm trên tập kiểm định độc lập $\mathcal{R}_{\text{test}}$ (157,224 repository) và được trích xuất trực tiếp từ tệp [metrics.json](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/metrics.json):
+Toàn bộ kết quả thực nghiệm sau đây được đo kiểm trên tập kiểm định độc lập $\mathcal{R}_{\text{test}}$ (157,224 repository) và được trích xuất trực tiếp từ tệp [metrics.json](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/metrics/metrics.json):
 
 ### 9.1. Đánh Giá Hiệu Năng Hồi Quy (Dự Đoán $\ln(S_{30} + 1)$)
 | Kiến Trúc Mô Hình | $\text{RMSE} \downarrow$ | $\text{MAE} \downarrow$ | $R^2 \uparrow$ | Hệ Số Tương Quan Spearman $\rho \uparrow$ |
@@ -476,10 +476,10 @@ Hệ thống được đóng gói thành giải pháp hỗ trợ ra quyết đ�
    * Đồng hồ đo xác suất rủi ro (*Gauge Indicator*) phân định ngưỡng cảnh báo.
    * **Biểu đồ đóng góp đặc trưng (Feature Contributions Attribution):** Giải thích quyết định dự báo dựa trên kỹ thuật thay thế đặc trưng bằng giá trị trung vị đoàn hệ.
 3. **Phân Hệ 3: Giám Sát Chất Lượng Mô Hình & Ablation Diagnostics:**
-   * Đồng bộ hóa tự động từ [metrics.json](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/metrics.json), trực quan hóa ma trận hồi quy và phân loại đối chiếu với Baseline.
+   * Đồng bộ hóa tự động từ [metrics.json](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/metrics/metrics.json), trực quan hóa ma trận hồi quy và phân loại đối chiếu với Baseline.
    * Biểu đồ độ quan trọng đặc trưng (*Feature Importance*) của Random Forest và Gradient Boosting.
 4. **Phân Hệ 4: Đo Kiểm Hiệu Năng Xử Lý Dữ Liệu Lớn (Big Data Benchmarking):**
-   * Biểu diễn trực quan các kết quả đo lường I/O, tỷ lệ nén dung lượng và gia tốc xử lý song song từ [benchmark.csv](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/benchmark.csv).
+   * Biểu diễn trực quan các kết quả đo lường I/O, tỷ lệ nén dung lượng và gia tốc xử lý song song từ [benchmark.csv](file:///e:/HK1%202026-2027/BigData/DOAN/github-trending-dashboard/metrics/benchmark.csv).
 5. **Phân Hệ 5: Kiến Trúc Phân Tầng & Từ Điển Thực Thể:**
    * Sơ đồ dòng dữ liệu Medallion kết xuất bằng Graphviz động và bảng tra cứu định nghĩa đặc trưng chuẩn hóa.
 
@@ -502,24 +502,33 @@ Hệ thống được đóng gói thành giải pháp hỗ trợ ra quyết đ�
 
 ## 12. CẤU TRÚC MÃ NGUỒN & HƯỚNG DẪN TÁI LẬP THỰC NGHIỆM (REPRODUCIBILITY)
 
-Nhằm đảm bảo tính mở và khả năng tái lập thực nghiệm (*Scientific Reproducibility*), toàn bộ mã nguồn và dữ liệu kiểm định được chuẩn hóa theo cấu trúc:
+Nhằm đảm bảo tính mở và khả năng tái lập thực nghiệm (*Scientific Reproducibility*), toàn bộ mã nguồn và dữ liệu kiểm định được chuẩn hóa theo cấu trúc phân tầng:
 
 ```
 github-trending-dashboard/
 │
 ├── app.py                      # Hệ thống bảng điều khiển hỗ trợ quyết định Streamlit (5 Tabs)
-├── check_gold.py               # Kiểm định toàn vẹn dữ liệu, phân tích nhãn & trích xuất trung vị
-├── make_metrics.py             # Đường ống huấn luyện, kiểm định thời gian & Ablation 3-seed
-├── generate_helper_files.py    # Tiện ích sinh dữ liệu đo kiểm benchmark & thống kê pipeline
 │
-├── gold_data_local.csv         # Bảng đặc trưng Gold hoàn chỉnh (524,078 repos x 18 cột, ~52.2 MB)
-├── benchmark.csv               # Dữ liệu đo kiểm hiệu năng Apache Spark thực nghiệm
-├── pipeline_stats.json         # Thống kê quy mô dữ liệu, số lượng sự kiện và tỷ lệ lọc bot
-├── metrics.json                # Kết quả đánh giá mô hình, baseline và ablation chính thức
+├── src/                        # Thư mục mã nguồn xử lý dữ liệu lớn & mô hình học máy
+│   ├── spark_etl_pipeline.py   # Đường ống PySpark phân tán Medallion (Bronze -> Silver -> Gold)
+│   ├── check_gold.py           # Thẩm định toàn vẹn dữ liệu, phân tích nhãn & trích xuất trung vị
+│   ├── make_metrics.py         # Đường ống huấn luyện, kiểm định thời gian & Ablation 3-seed
+│   └── generate_helper_files.py# Tiện ích sinh dữ liệu đo kiểm benchmark Spark & thống kê pipeline
 │
-├── reg_model.pkl               # Mô hình Hồi quy đóng băng (Random Forest)
-├── cls_model.pkl               # Mô hình Phân loại đóng băng (Gradient Boosting)
+├── data/                       # Dữ liệu phân tầng Medallion
+│   ├── gold_data_local.csv     # Bảng đặc trưng Gold hoàn chỉnh (524,078 repos x 23 cột, ~54.7 MB)
+│   └── gold_features.parquet/  # Lưu trữ dạng cột Parquet Snappy phân vùng Spark
 │
+├── metrics/                    # Số liệu đo kiểm & cấu vật đánh giá
+│   ├── benchmark.csv           # Dữ liệu đo kiểm hiệu năng Apache Spark thực nghiệm
+│   ├── pipeline_stats.json     # Thống kê quy mô dữ liệu, số lượng sự kiện và tỷ lệ lọc bot (17.2%)
+│   └── metrics.json            # Kết quả đánh giá mô hình, baseline và ablation chính thức
+│
+├── models/                     # Trọng số mô hình đóng băng phục vụ suy luận thời gian thực
+│   ├── reg_model.pkl           # Mô hình Hồi quy đóng băng (Random Forest Regressor)
+│   └── cls_model.pkl           # Mô hình Phân loại đóng băng (HistGradientBoosting Classifier)
+│
+├── assets/                     # Hình ảnh biểu đồ, sơ đồ kiến trúc & minh chứng Spark UI
 ├── requirements.txt            # Đặc tả môi trường và các thư viện phụ thuộc
 └── readme.md                   # Báo cáo chuyên luận khoa học toàn diện của đề tài
 ```
@@ -539,19 +548,17 @@ source .venv/bin/activate
 # 3. Cài đặt các thư viện theo đặc tả phiên bản:
 pip install -r requirements.txt
 
-# 4. Thiết lập biến môi trường chuẩn UTF-8 (áp dụng trên Windows):
-$env:PYTHONUTF8="1"
+# 4. Thực thi kiểm định tính toàn vẹn dữ liệu Gold:
+python src/check_gold.py
 
-# 5. Thực thi kiểm định tính toàn vẹn dữ liệu Gold:
-python check_gold.py
+# 5. Tái huấn luyện mô hình, chạy Ablation Study và lưu trữ cấu vật:
+python src/make_metrics.py --top-pct 1 --save-models
 
-# 6. Tái huấn luyện mô hình, chạy Ablation Study và lưu trữ cấu vật:
-python make_metrics.py --top-pct 1 --save-models
-
-# 7. Khởi động bảng điều khiển phân tích trực quan:
+# 6. Khởi động bảng điều khiển phân tích trực quan:
 streamlit run app.py
 ```
 *Truy cập bảng điều khiển phân tích cục bộ tại: `http://localhost:8501`.*
+
 
 ---
 

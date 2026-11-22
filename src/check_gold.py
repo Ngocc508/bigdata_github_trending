@@ -4,8 +4,13 @@ Chạy:  python check_gold.py
 In ra: (1) tính đúng đắn của dữ liệu, (2) các lựa chọn nhãn và số mẫu dương,
 (3) độ mạnh của baseline, (4) gợi ý số liệu cho 3 kịch bản mẫu trong app.
 """
+import sys
 from pathlib import Path
 
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+# pyrefly: ignore[missing-import]
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_auc_score
