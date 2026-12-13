@@ -7,6 +7,8 @@ from pathlib import Path
 # pyrefly: ignore[missing-import]
 import joblib
 # pyrefly: ignore[missing-import]
+import networkx as nx
+# pyrefly: ignore[missing-import]
 import numpy as np
 import pandas as pd
 # pyrefly: ignore[missing-import]
@@ -256,8 +258,8 @@ st.caption(
     "Dữ liệu: GH Archive, xử lý bằng Apache Spark."
 )
 
-tab_eda, tab_pred, tab_model, tab_perf, tab_arch = st.tabs(
-    ["Tổng quan dữ liệu", "Dự đoán", "Chất lượng mô hình", "Hiệu năng Big Data", "Kiến trúc và dữ liệu"]
+tab_eda, tab_map, tab_pred, tab_model, tab_perf, tab_arch = st.tabs(
+    ["Tổng quan dữ liệu", "Bản đồ trực quan", "Dự đoán", "Chất lượng mô hình", "Hiệu năng Big Data", "Kiến trúc và dữ liệu"]
 )
 
 # ================================================================ TAB 1: EDA
@@ -360,6 +362,244 @@ with tab_eda:
             top10.columns = ["Kho lưu trữ", "Ngôn ngữ", "Stars 1d", "Stars 7d", "Stars 30d (Thực tế)", "Pushes 7d", "Commits 7d"]
             stretch(st.dataframe, top10)
             st.caption("Các dự án mã nguồn mở thực tế tạo lập trong khoảng 01/01/2024 - 07/01/2024 đạt được số sao cao nhất sau 30 ngày.")
+
+# ================================================================ TAB 1B: BẢN ĐỒ TRỰC QUAN
+with tab_map:
+    st.subheader("Bản đồ trực quan hệ sinh thái & không gian dự báo")
+    st.caption(
+        "Trực quan hóa dữ liệu phi địa lý dưới dạng bản đồ địa hình công nghệ, không gian xác suất dự báo của mô hình và mạng lưới ảnh hưởng PageRank."
+    )
+
+    # --- 1. Bản đồ Địa hình Hệ sinh thái Công nghệ (Treemap) ---
+    st.markdown("### 1. Bản đồ Địa hình Hệ sinh thái Công nghệ")
+    m_col1, m_col2 = st.columns([1, 2])
+    with m_col1:
+        size_mode = st.radio(
+            "Kích thước ô biểu diễn theo:",
+            ["Tổng số sao ngày 30", "Số lượng repository"],
+            horizontal=False,
+            key="map_treemap_size",
+        )
+        include_unknown_map = st.checkbox("Bao gồm nhóm chưa rõ ngôn ngữ (Unknown)", value=False, key="map_treemap_unk")
+
+    map_df = df if include_unknown_map else df[df["primary_language"] != "Unknown"]
+    top_langs = map_df["primary_language"].value_counts().head(14).index
+    tree_src = map_df.copy()
+    tree_src["Ngon_ngu"] = np.where(tree_src["primary_language"].isin(top_langs), tree_src["primary_language"], "Ngôn ngữ khác")
+    tree_src["Nhom_xu_huong"] = np.where(tree_src["has_trending_keywords"] == 1, "Có từ khóa xu hướng (AI/LLM/Rust...)", "Dự án thông thường")
+
+    tree_agg = (
+        tree_src.groupby(["Nhom_xu_huong", "Ngon_ngu"], as_index=False)
+        .agg(
+            so_repo=("repo_id", "size"),
+            tong_sao=("stars_day_30", "sum"),
+            ty_le_popular=("is_trending", "mean"),
+        )
+    )
+    tree_agg["ty_le_popular_pct"] = tree_agg["ty_le_popular"] * 100
+    size_col = "tong_sao" if size_mode == "Tổng số sao ngày 30" else "so_repo"
+    tree_agg = tree_agg[tree_agg[size_col] > 0]
+
+    fig_tree = px.treemap(
+        tree_agg,
+        path=[px.Constant("Hệ sinh thái GitHub (Tuần 1/2024)"), "Nhom_xu_huong", "Ngon_ngu"],
+        values=size_col,
+        color="ty_le_popular_pct",
+        color_continuous_scale=[[0, "#DCE8F7"], [0.4, BLUE], [1.0, GOLD]],
+        hover_data={"so_repo": ":,", "tong_sao": ":,", "ty_le_popular_pct": ":.2f"},
+        labels={
+            "ty_le_popular_pct": "Tỷ lệ Popular (%)",
+            "so_repo": "Số repo",
+            "tong_sao": "Tổng stars ngày 30",
+        },
+        title=f"Bản đồ phân vùng công nghệ theo {size_mode.lower()} (màu sắc: tỷ lệ Popular %)",
+    )
+    fig_tree.update_layout(height=480, margin=dict(t=50, l=10, r=10, b=10))
+    show(fig_tree, "map_treemap")
+    st.caption("Nhấp vào từng ô ngôn ngữ hoặc nhóm từ khóa trên bản đồ để phóng to chi tiết.")
+
+    st.divider()
+
+    # --- 2. Bản đồ Không gian Dự báo & Quỹ đạo Tăng trưởng ---
+    st.markdown("### 2. Bản đồ Không gian Dự báo & Quỹ đạo Tăng trưởng 30 ngày")
+    space_col, traj_col = st.columns([3, 2])
+
+    # Lấy mẫu đại diện gồm các repo nổi bật + ngẫu nhiên để đảm bảo mượt mà
+    top_sample = df.nlargest(250, "stars_day_30")
+    rand_sample = df.sample(min(1500, len(df)), random_state=42)
+    map_sample = pd.concat([top_sample, rand_sample]).drop_duplicates(subset=["repo_id"]).copy()
+
+    X_map = pd.DataFrame({f: map_sample[f].astype(float) if f in map_sample.columns else 0.0 for f in features})
+    map_sample["pred_prob_pct"] = cls_model.predict_proba(X_map)[:, 1] * 100
+    map_sample["pred_stars_30"] = np.maximum(
+        np.expm1(np.clip(reg_model.predict(X_map), 0, 15)),
+        map_sample["stars_day_7"].astype(float),
+    )
+    map_sample["log_commits_7d"] = np.log1p(map_sample["total_commits_7d"])
+    map_sample["log_stars_7"] = np.log1p(map_sample["stars_day_7"])
+    map_sample["bubble_size"] = np.clip(map_sample["log_stars_30"] + 0.6, 0.6, 10.0)
+
+    with space_col:
+        fig_space = px.scatter(
+            map_sample,
+            x="log_commits_7d",
+            y="log_stars_7",
+            color="pred_prob_pct",
+            size="bubble_size",
+            size_max=22,
+            opacity=0.72,
+            color_continuous_scale=[[0, "#2B7CE9"], [0.5, GOLD], [1.0, "#D93025"]],
+            hover_name="repo_name",
+            hover_data={
+                "primary_language": True,
+                "stars_day_7": ":,",
+                "stars_day_30": ":,",
+                "pred_stars_30": ":.0f",
+                "pred_prob_pct": ":.1f",
+                "log_commits_7d": False,
+                "log_stars_7": False,
+                "bubble_size": False,
+            },
+            labels={
+                "log_commits_7d": "Cường độ phát triển: log(Commits 7 ngày + 1)",
+                "log_stars_7": "Sức lan tỏa sớm: log(Stars 7 ngày + 1)",
+                "pred_prob_pct": "Xác suất Popular (%)",
+                "primary_language": "Ngôn ngữ",
+                "stars_day_7": "Stars ngày 7",
+                "stars_day_30": "Stars ngày 30 (Thực tế)",
+                "pred_stars_30": "Stars ngày 30 (Dự báo)",
+            },
+            title="Bản đồ phân vùng 2D: Cường độ phát triển vs. Sức lan tỏa (1.750 repo đại diện)",
+        )
+        fig_space.update_layout(height=470)
+        show(fig_space, "map_2d_space")
+
+    with traj_col:
+        top_names = map_sample.sort_values("stars_day_30", ascending=False)["repo_name"].head(60).tolist()
+        selected_repo_name = st.selectbox("Chọn repository để xem quỹ đạo tăng trưởng:", top_names, key="map_traj_repo")
+        r_row = map_sample[map_sample["repo_name"] == selected_repo_name].iloc[0]
+
+        traj_days = ["Ngày 1", "Ngày 3", "Ngày 7", "Ngày 30"]
+        actual_vals = [float(r_row["stars_day_1"]), float(r_row["stars_day_3"]), float(r_row["stars_day_7"]), float(r_row["stars_day_30"])]
+        pred_vals = [float(r_row["stars_day_1"]), float(r_row["stars_day_3"]), float(r_row["stars_day_7"]), float(r_row["pred_stars_30"])]
+
+        fig_traj = go.Figure()
+        fig_traj.add_trace(go.Scatter(
+            x=traj_days, y=actual_vals, mode="lines+markers+text",
+            name="Thực tế", line=dict(color=BLUE, width=3), marker=dict(size=9),
+            text=[f"{v:,.0f}" for v in actual_vals], textposition="top center",
+        ))
+        fig_traj.add_trace(go.Scatter(
+            x=traj_days[2:], y=pred_vals[2:], mode="lines+markers+text",
+            name="Mô hình dự báo", line=dict(color=GOLD, width=3, dash="dash"), marker=dict(size=9, symbol="diamond"),
+            text=["", f"{pred_vals[3]:,.0f}"], textposition="bottom center",
+        ))
+        fig_traj.update_layout(
+            template="plotly_white",
+            title=f"Quỹ đạo sao: {selected_repo_name}",
+            yaxis_title="Số sao tích lũy",
+            height=340,
+            margin=dict(t=45, l=20, r=20, b=20),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+        )
+        show(fig_traj, "map_traj")
+        st.caption(
+            f"Xác suất Popular dự báo: **{r_row['pred_prob_pct']:.1f}%** | "
+            f"Commits 7 ngày: **{int(r_row['total_commits_7d']):,}** | "
+            f"Ngôn ngữ: **{r_row['primary_language']}**"
+        )
+
+    st.divider()
+
+    # --- 3. Bản đồ Mạng lưới Ảnh hưởng PageRank ---
+    st.markdown("### 3. Bản đồ Mạng lưới Ảnh hưởng Cộng đồng (PageRank Network)")
+    adv_map_data = load_json("advanced_analytics.json")
+    top_pr_nodes = adv_map_data.get("graph_analytics", {}).get("top_pagerank_repos", []) if adv_map_data else []
+
+    if top_pr_nodes:
+        G_net = nx.Graph()
+        kw_list = ["ai", "llm", "agent", "rust", "rag", "gpt", "clone", "js", "skills", "action", "1brc", "map", "catalog"]
+        for item in top_pr_nodes:
+            rname = item["node"]
+            pr_val = float(item["pagerank"])
+            s30 = int(item["stars_30"])
+            G_net.add_node(rname, kind="repo", pagerank=pr_val, stars_30=s30)
+            owner = rname.split("/")[0] if "/" in rname else "other"
+            owner_node = f"Tác giả/Org: {owner}"
+            G_net.add_node(owner_node, kind="cluster")
+            G_net.add_edge(rname, owner_node)
+
+            lower_name = rname.lower()
+            matched_kw = False
+            for kw in kw_list:
+                if kw in lower_name:
+                    kw_node = f"Chủ đề: {kw.upper()}"
+                    G_net.add_node(kw_node, kind="topic")
+                    G_net.add_edge(rname, kw_node)
+                    matched_kw = True
+            if not matched_kw:
+                G_net.add_node("Chủ đề: Khác", kind="topic")
+                G_net.add_edge(rname, "Chủ đề: Khác")
+
+        pos = nx.spring_layout(G_net, seed=42, k=0.85)
+        edge_x, edge_y = [], []
+        for u, v in G_net.edges():
+            x0, y0 = pos[u]
+            x1, y1 = pos[v]
+            edge_x.extend([x0, x1, None])
+            edge_y.extend([y0, y1, None])
+
+        fig_net = go.Figure()
+        fig_net.add_trace(go.Scatter(
+            x=edge_x, y=edge_y, mode="lines",
+            line=dict(width=1.2, color="#CBD5E1"), hoverinfo="none", showlegend=False,
+        ))
+
+        for n_kind, label_kind, color_kind, size_base in [
+            ("repo", "Kho lưu trữ Top PageRank", PURPLE, 22),
+            ("cluster", "Tác giả / Tổ chức sở hữu", BLUE, 14),
+            ("topic", "Cụm chủ đề kỹ thuật", GOLD, 15),
+        ]:
+            sub_nodes = [n for n, d in G_net.nodes(data=True) if d.get("kind") == n_kind]
+            if not sub_nodes:
+                continue
+            nx_vals = [pos[n][0] for n in sub_nodes]
+            ny_vals = [pos[n][1] for n in sub_nodes]
+            sizes = [
+                size_base + (G_net.nodes[n].get("pagerank", 0) * 2200 if n_kind == "repo" else 0)
+                for n in sub_nodes
+            ]
+            hover_txts = [
+                f"<b>{n}</b><br>PageRank: {G_net.nodes[n]['pagerank']:.6f}<br>Stars 30d: {G_net.nodes[n]['stars_30']:,}"
+                if n_kind == "repo" else f"<b>{n}</b>"
+                for n in sub_nodes
+            ]
+            fig_net.add_trace(go.Scatter(
+                x=nx_vals, y=ny_vals, mode="markers+text",
+                name=label_kind,
+                text=[n.split("/")[-1] if n_kind == "repo" else n.replace("Tác giả/Org: ", "").replace("Chủ đề: ", "") for n in sub_nodes],
+                textposition="top center",
+                textfont=dict(size=10),
+                hovertext=hover_txts,
+                hoverinfo="text",
+                marker=dict(size=sizes, color=color_kind, line=dict(width=1.5, color="#FFFFFF")),
+            ))
+
+        fig_net.update_layout(
+            template="plotly_white",
+            title="Bản đồ liên kết Top 10 kho lưu trữ PageRank cao nhất theo tác giả & chủ đề",
+            height=480,
+            xaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
+            yaxis=dict(showgrid=False, zeroline=False, showticklabels=False),
+            margin=dict(t=45, l=10, r=10, b=10),
+        )
+        show(fig_net, "map_network")
+        g_stats = adv_map_data.get("graph_analytics", {})
+        st.caption(
+            f"Nguồn: `metrics/advanced_analytics.json` (tính từ đồ thị cộng đồng {g_stats.get('num_nodes', 0):,} đỉnh, {g_stats.get('num_edges', 0):,} cạnh)."
+        )
+    else:
+        st.info("Chưa có `metrics/advanced_analytics.json`. Chạy `python src/advanced_analytics.py` để tạo dữ liệu mạng lưới.")
 
 # ================================================================ TAB 2: DỰ ĐOÁN
 with tab_pred:

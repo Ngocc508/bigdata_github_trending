@@ -5,8 +5,6 @@ Xử lý dòng sự kiện GitHub Archive quy mô lớn:
 - Silver: Lọc bot (17.2%), làm phẳng cấu trúc JSON, lưu trữ Columnar Parquet (Snappy)
 - Gold: Trích xuất cohort 7 ngày đầu, tính toán cửa sổ trượt [T0, T0+7d] và nhãn T0+30d
 - Benchmark: Đo kiểm hiệu năng I/O, nén và gia tốc tính toán song song
-
-Tác giả: Nhóm Nghiên cứu Big Data
 """
 from __future__ import annotations
 
@@ -20,8 +18,11 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 try:
+    # pyrefly: ignore[missing-import]
     from pyspark.sql import SparkSession
+    # pyrefly: ignore[missing-import]
     import pyspark.sql.functions as F
+    # pyrefly: ignore[missing-import]
     from pyspark.sql.types import (
         IntegerType,
         LongType,
@@ -30,6 +31,7 @@ try:
         StructType,
         TimestampType,
     )
+    # pyrefly: ignore[missing-import]
     from pyspark.sql.window import Window
     HAS_PYSPARK = True
 except ImportError:
